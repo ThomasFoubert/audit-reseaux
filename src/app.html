@@ -120,9 +120,9 @@ function textField(key, type, ph) {
 function sliderField(key, label) {
   const [a, b] = (label || 'Pas du tout ↔ Tout à fait').split('↔').map(s => s.trim());
   const v = S.a[key] ?? 3; const out = h('b', {}, S.a[key] == null ? '–' : v);
-  const r = h('input', {type: 'range', min: 1, max: 5, step: 1, value: v, 'aria-label': label});
+  const r = h('input', {type: 'range', min: 0, max: 5, step: 1, value: v, 'aria-label': label});
   r.addEventListener('input', () => { S.a[key] = +r.value; out.textContent = r.value; changed(key, true); });
-  return h('div', {class: 'slider'}, r, out, h('div', {class: 'ends'}, h('span', {}, a.replace(/\s*1$/, '')), h('span', {}, (b || '').replace(/^5\s*/, ''))));
+  return h('div', {class: 'slider'}, r, out, h('div', {class: 'ends'}, h('span', {}, a.replace(/\s*\d$/, '')), h('span', {}, (b || '').replace(/^\d\s*/, ''))));
 }
 function rankField(key, list, free) {
   const box = h('div');
@@ -178,11 +178,29 @@ function fileField(key) {
   inp.addEventListener('change', () => { S.a[key] = [...inp.files].map(f => f.name).join(', '); lab.textContent = 'Déposé : ' + S.a[key]; changed(key, true); });
   return h('div', {class: 'field'}, inp, lab);
 }
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const PALETTE = ['#e63946', '#f4a261', '#e9c46a', '#2a9d8f', '#1d3557', '#457b9d', '#6a4c93', '#ff70a6', '#111111', '#ffffff'];
+function colorField(key) {
+  const box = h('div'); const paint = () => {
+    const cols = Array.isArray(S.a[key]) ? S.a[key] : [];
+    const row = h('div', {class: 'chips', style: 'align-items:center'});
+    cols.forEach((c, i) => { const pick = h('input', {type: 'color', value: /^#[0-9a-f]{6}$/i.test(c) ? c : '#000000', 'aria-label': 'Couleur ' + (i + 1), style: 'width:44px;height:44px;border:0;background:none;padding:0'}); const hex = h('input', {type: 'text', value: c, maxlength: 7, style: 'width:110px', 'aria-label': 'Code hexadécimal ' + (i + 1)}); pick.addEventListener('input', () => { cols[i] = pick.value; hex.value = pick.value; S.a[key] = cols; changed(key, true); }); hex.addEventListener('change', () => { let v = hex.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { cols[i] = v.toLowerCase(); S.a[key] = cols; paint(); changed(key, true); } }); row.append(h('div', {style: 'display:flex;gap:6px;align-items:center'}, pick, hex, h('button', {type: 'button', class: 'mini', 'aria-label': 'Retirer', onclick: () => { cols.splice(i, 1); S.a[key] = cols; paint(); changed(key); }}, '✕'))); });
+    const pal = h('div', {class: 'chips', style: 'margin-top:8px'}, h('span', {class: 'hint', style: 'margin:0;width:100%'}, cols.length < 5 ? 'Touchez une couleur pour l’ajouter, ou ajoutez-en une libre.' : '5 couleurs maximum'), cols.length < 5 ? [...PALETTE.map(c => h('button', {type: 'button', class: 'chip', 'aria-label': c, style: `width:36px;height:36px;padding:0;background:${c}`, onclick: () => { S.a[key] = [...cols, c]; paint(); changed(key); }})), h('button', {type: 'button', class: 'chip', onclick: () => { S.a[key] = [...cols, '#888888']; paint(); changed(key); }}, '+ Autre')] : null);
+    box.replaceChildren(row, pal);
+  }; paint(); return box;
+}
+function matrixField(key, rows, choices) {
+  return h('div', {}, rows.map((r, i) => h('div', {style: 'margin:10px 0'}, h('div', {class: 'sub', style: 'margin:0 0 6px;color:var(--ink);font-weight:600'}, r), chipsField(`${key}#${i}`, choices, false, 0))));
+}
 function partField(key, part, q, list) {
+  if (/^COUL/.test(part)) return colorField(key);
+  if (/^MAT/.test(part)) return matrixField(key, list, (q.choix || '').split('|').map(s => s.trim()).filter(Boolean));
+  if (/^CM \(mois\)|^CM mois/.test(part)) return chipsField(key, MOIS, true, 0);
   const m = part.match(/^(CU5|CU|CM|CL|NB|TC|TL|LI|FI|GR|OK|date)\s*(?:×(\d))?/) || [, part];
   const t = m[1], n = +(m[2] || 1);
   if (t === 'CU' || t === 'CM') return list.length ? chipsField(key, list, t === 'CM', +q.max || 0) : textField(key, 'TC');
   if (t === 'CL') { const base = key.startsWith('2.2') ? (S.a['2.1'] || []) : list; return rankField(key, base, !base.length && !key.startsWith('2.2')); }
+  if (t === 'CU5' && !list.length && q.echelle) list = [q.echelle];
   if (t === 'CU5') { if (n > 1 || list.length > 1) return h('div', {}, list.map((l, i) => sliderField(`${key}#${i}`, l))); return sliderField(key, list[0]); }
   if (t === 'GR') return gridField(key, q);
   if (t === 'FI') return fileField(key);
@@ -193,9 +211,12 @@ function partField(key, part, q, list) {
 function questionCard(q, key, title) {
   const parts = q.format.split('+').map(s => s.trim()); const list = opts(q);
   const card = h('section', {class: 'card q', id: 'q-' + key.replace(/[^\w-]/g, '_')}, h('div', {class: 'num'}, q.id + (title ? ' · ' + title : '')), h('div', {class: 'lab'}, q.question, q.obligatoire === 'oui' ? h('span', {class: 'req', title: 'Obligatoire'}, ' *') : null));
+  if (q.aide) card.append(h('p', {class: 'hint'}, q.aide));
   if (q.max) card.append(h('p', {class: 'hint'}, `${q.max} choix maximum`));
+  if (q.id === '12.5') { const sk = opts(Q.find(x => x.id === '4.5') || {}); const lv = sk.map((n, i) => [n, S.a[`4.5#${i}`]]).filter(x => x[1] != null); if (lv.length) card.append(h('p', {class: 'hint'}, 'Rappel de vos niveaux en 4.5 (sur 5) : ' + lv.map(([n, v]) => `${n} ${v}`).join(' · '))); }
+  const labs = (q.champs || '').split('|').map(s => s.trim());
   if (q.id === '2.2' && !list.length) list.push(...(S.a['2.1'] || []));
-  parts.forEach((p, i) => { if (i) card.append(h('div', {class: 'sub'}, /date/.test(p) ? 'Date' : /TC|TL/.test(p) ? 'Précisez' : /FI/.test(p) ? 'Document (facultatif)' : /LI/.test(p) ? 'Lien' : '')); card.append(partField(i ? `${key}/${i}` : key, p, q, i ? [] : list)); });
+  parts.forEach((p, i) => { if (labs[i]) card.append(h('div', {class: 'sub', style: 'color:var(--ink);font-weight:600'}, labs[i])); else if (i) card.append(h('div', {class: 'sub'}, /date/.test(p) ? 'Date' : /TC|TL/.test(p) ? 'Précisez' : /FI/.test(p) ? 'Document (facultatif)' : /LI/.test(p) ? 'Lien' : '')); card.append(partField(i ? `${key}/${i}` : key, p, q, i ? [] : list)); });
   return card;
 }
 
@@ -268,7 +289,7 @@ function send() {
 
 function score(v, list) { const i = list.indexOf(v); return i < 0 ? null : Math.round(i / (list.length - 1) * 100); }
 function avg(xs) { const v = xs.filter(x => x != null && !isNaN(x)); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; }
-function sliders(id, n) { return Array.from({length: n}, (_, i) => S.a[`${id}#${i}`]).filter(x => x != null).map(x => (x - 1) * 25); }
+function sliders(id, n) { return Array.from({length: n}, (_, i) => S.a[`${id}#${i}`]).filter(x => x != null).map(x => x * 20); }
 function boardData() {
   const A = S.a; const q = id => Q.find(x => x.id === id) || {};
   const mat = avg([score(A['0.15'], ['non', 'oui, abandonnée', 'oui, appliquée']), score(A['11.1'], opts(q('11.1'))), {personne: 30, 'une personne désignée': 100, 'deux personnes': 80, 'un comité': 60}[A['10.1']]]);
@@ -276,7 +297,7 @@ function boardData() {
   const cap = A['4.3'] == null && A['4.2'] == null ? null : Math.min(100, Math.round(Math.max(hOk, hNow) / 8 * 100));
   const comp = avg(sliders('4.5', opts(q('4.5')).length));
   const bud = score(A['4.7'], opts(q('4.7')));
-  const amb = A['1.9'] == null ? null : (A['1.9'] - 1) * 25;
+  const amb = A['1.9'] == null ? null : A['1.9'] * 20;
   const urg = A['9.4'] === 'oui' ? 85 : A['9.4'] === 'non' ? 20 : null;
   const pref = A['4.11'] || '';
   let sc = 'Accompagné', why = 'Vous avez une base de temps ou de compétences, mais pas assez pour avancer seuls au rythme visé.';
