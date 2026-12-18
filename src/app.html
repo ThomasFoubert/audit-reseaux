@@ -77,6 +77,9 @@ input:focus,textarea:focus,.chip:focus-visible,button:focus-visible{outline:2px 
 (() => {
 const PROFILS = {A:'Association, collectif, syndicat étudiant',P:'Structure politique : parti, mouvement de jeunesse, candidat, élu',C:'Collectivité ou service public',E:'Entreprise, commerce, indépendant',V:'Événement ou festival',I:'Personne : marque personnelle, candidature, expert'};
 const KEY = 'audit-reseaux:v1';
+// Adresse du relais Cloudflare (voir relais/LISEZMOI.md). Vide = mode test : les réponses sont téléchargées en fichier.
+const RELAIS = '';
+const VERSION = 'v1';
 let Q = [], MODS = [], S = {code:'', step:-1, mode:'complet', a:{}};
 const M = () => S.mode === 'express' ? MODS.filter(m => modQs(m).length) : MODS;
 const $ = (s, el = document) => el.querySelector(s);
@@ -174,7 +177,7 @@ function gridField(key, q) {
   }; paint(); return box;
 }
 function fileField(key) {
-  const inp = h('input', {type: 'file', multiple: true}); const lab = h('div', {class: 'hint', style: 'margin:6px 0 0'}, S.a[key] ? 'Déposé : ' + S.a[key] : 'Maquette : seul le nom du fichier est gardé.');
+  const inp = h('input', {type: 'file', multiple: true}); const lab = h('div', {class: 'hint', style: 'margin:6px 0 0'}, S.a[key] ? 'Déposé : ' + S.a[key] : 'Seul le nom du fichier est transmis : envoyez le document lui-même à Tom&Com par e-mail.');
   inp.addEventListener('change', () => { S.a[key] = [...inp.files].map(f => f.name).join(', '); lab.textContent = 'Déposé : ' + S.a[key]; changed(key, true); });
   return h('div', {class: 'field'}, inp, lab);
 }
@@ -234,11 +237,13 @@ function go(step) { S.step = step; save(); render(); window.scrollTo({top: 0}); 
 
 function renderStart() {
   const app = $('#app'); const code = h('input', {type: 'text', placeholder: 'Ex. DEMO', value: S.code || '', autocomplete: 'off', style: 'text-transform:uppercase'}); const err = h('div', {class: 'err', hidden: true});
-  app.append(h('span', {class: 'demo'}, 'Maquette · les réponses restent sur cet appareil'),
+  app.append(RELAIS ? null : h('span', {class: 'demo'}, 'Version test · vos réponses sont enregistrées sur cet appareil'),
     h('h1', {}, 'Construisons votre stratégie réseaux'),
     h('p', {class: 'lead'}, 'Ce questionnaire recueille tout ce qu’il faut pour bâtir la stratégie de votre organisation sur les réseaux sociaux. Comptez 45 à 75 minutes. Vous pouvez vous arrêter et reprendre à tout moment.'),
     h('div', {class: 'card'}, h('div', {class: 'lab'}, 'Votre code d’accès'), h('p', {class: 'hint'}, 'Il vous a été transmis par Tom&Com.'), code, err,
-      (() => { const pick = (mode) => () => { const v = code.value.trim().toUpperCase(); if (v.length < 4) { err.hidden = false; err.textContent = 'Code trop court. En maquette, tapez DEMO.'; return; } S.code = v; S.mode = mode; go(0); };
+      (() => { const pick = (mode) => async () => { const v = code.value.trim().toUpperCase(); err.hidden = true; if (v.length < 4) { err.hidden = false; err.textContent = 'Code trop court : vérifiez le code reçu de Tom&Com.'; return; }
+        if (RELAIS) { try { const r = await fetch(RELAIS + '/code?c=' + encodeURIComponent(v)); const j = await r.json(); if (!j.ok) { err.hidden = false; err.textContent = 'Code inconnu ou expiré. Vérifiez-le ou contactez Tom&Com.'; return; } S.client = j.nom || ''; } catch (e) { err.hidden = false; err.textContent = 'Connexion impossible pour vérifier le code. Réessayez dans un instant.'; return; } }
+        S.code = v; S.mode = mode; go(0); };
         return h('div', {class: 'modes'},
           h('button', {type: 'button', class: 'mode', onclick: pick('express')}, h('b', {}, 'Audit express'), h('span', {}, '20 questions · 10 minutes'), h('small', {}, 'Vous obtenez tout de suite votre board : vos scores, vos priorités et le plan d’action conseillé.')),
           h('button', {type: 'button', class: 'mode', onclick: pick('complet')}, h('b', {}, 'Audit complet'), h('span', {}, '90 à 120 questions · 45 à 75 minutes'), h('small', {}, 'La base d’une stratégie complète : texte de stratégie, board et diaporama, présentés par Tom&Com.'))); })()),
@@ -278,12 +283,15 @@ function renderRecap() {
     app.append(h('section', {class: 'card'}, h('div', {style: 'display:flex;align-items:center'}, h('b', {}, m.label + ' · ' + m.title), h('div', {class: 'sp'}), h('button', {type: 'button', class: 'mini', onclick: () => go(i)}, 'Modifier')), n ? dl : h('p', {class: 'hint', style: 'margin:8px 0 0'}, 'Aucune réponse.')));
   }
   const err = h('div', {class: 'err', hidden: !missing.length}, missing.length ? 'Questions obligatoires sans réponse : ' + missing.join(', ') : '');
-  app.append(err, h('div', {class: 'card'}, h('div', {class: 'lab'}, 'Envoi'), h('p', {class: 'hint', style: 'margin:0'}, S.mode === 'express' ? 'Votre board se calcule à partir de ces réponses. Dans la version finale, une copie part chez Tom&Com, qui ajoute les chiffres relevés sur vos comptes.' : 'En maquette, l’envoi télécharge vos réponses dans un fichier. Dans la version finale, elles partent directement et en toute sécurité chez Tom&Com.')));
+  app.append(err, h('div', {class: 'card'}, h('div', {class: 'lab'}, 'Envoi'), h('p', {class: 'hint', style: 'margin:0'}, S.mode === 'express' ? 'Votre board se calcule à partir de ces réponses. Dans la version finale, une copie part chez Tom&Com, qui ajoute les chiffres relevés sur vos comptes.' : RELAIS ? 'Vos réponses partent directement et en toute sécurité chez Tom&Com.' : 'Version test : l’envoi télécharge vos réponses dans un fichier, à transmettre à Tom&Com.')));
   $('#next').textContent = S.mode === 'express' ? 'Voir mon board' : 'Envoyer'; $('#next').disabled = !!missing.length; $('#count').textContent = '';
 }
-function send() {
-  const payload = {code: S.code, profil: profil(), envoye: new Date().toISOString(), version: 'maquette-1', reponses: S.a};
-  try { const b = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'}); const a = h('a', {href: URL.createObjectURL(b), download: `audit-${S.code || 'demo'}.json`}); document.body.append(a); a.click(); a.remove(); } catch (e) {}
+function payload() { return {code: S.code, mode: S.mode || 'complet', profil: profil(), envoye: new Date().toISOString(), version: VERSION, reponses: S.a}; }
+function download() { try { const b = new Blob([JSON.stringify(payload(), null, 2)], {type: 'application/json'}); const a = h('a', {href: URL.createObjectURL(b), download: `audit-${S.code || 'test'}-${new Date().toISOString().slice(0, 10)}.json`}); document.body.append(a); a.click(); a.remove(); } catch (e) {} }
+async function post() { if (!RELAIS) return false; try { const r = await fetch(RELAIS + '/envoi', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload())}); const j = await r.json().catch(() => ({})); return r.ok && j.ok; } catch (e) { return false; } }
+async function send() {
+  const b = $('#next'); b.disabled = true; b.textContent = 'Envoi…';
+  S.sent = await post(); if (!S.sent) download();
   S.step = M().length + 1; save(); render();
 }
 
@@ -346,7 +354,12 @@ function renderBoard() {
     h('section', {class: 'card'}, h('div', {class: 'lab'}, 'Et ensuite ?'), h('p', {class: 'hint', style: 'margin:0 0 10px'}, 'Tom&Com ajoute à ce board les chiffres relevés sur vos comptes et vous présente le plan conseillé. L’audit complet va plus loin : messages par cible, ligne éditoriale, calendrier, gestion des risques.'),
       h('button', {class: 'go', onclick: () => { S.mode = 'complet'; go(0); }}, 'Passer à l’audit complet'), ' ', h('button', {class: 'ghost', onclick: () => { S = {code: '', step: -1, mode: 'complet', a: {}}; save(); render(); }}, 'Recommencer')));
 }
-function renderDone() { const payload = JSON.stringify({code: S.code, profil: profil(), version: 'maquette-1', reponses: S.a}); $('#app').append(h('button', {class: 'ghost', style: 'margin:0 8px 12px 0', onclick: async (e) => { try { await navigator.clipboard.writeText(payload); e.target.textContent = 'Réponses copiées'; } catch (err) { e.target.textContent = 'Copie impossible ici'; } }}, 'Copier mes réponses (maquette)'), h('h1', {}, 'Merci !'), h('p', {class: 'lead'}, 'Vos réponses sont bien parties. Tom&Com relève maintenant les chiffres de vos comptes et prépare votre stratégie. Vous serez recontactés pour la présentation.'), h('button', {class: 'ghost', onclick: () => { S = {code: '', step: -1, a: {}}; save(); render(); }}, 'Recommencer la maquette')); }
+function renderDone() {
+  const copy = h('button', {class: 'ghost', style: 'margin:0 8px 8px 0', onclick: async (e) => { try { await navigator.clipboard.writeText(JSON.stringify(payload())); e.target.textContent = 'Réponses copiées'; } catch (err) { e.target.textContent = 'Copie impossible ici'; } }}, 'Copier mes réponses');
+  if (S.sent) $('#app').append(h('h1', {}, 'Merci !'), h('p', {class: 'lead'}, 'Vos réponses sont bien parties. Tom&Com relève maintenant les chiffres de vos comptes et prépare votre stratégie. Vous serez recontactés pour la présentation.'));
+  else $('#app').append(h('h1', {}, 'Dernière étape'), h('p', {class: 'lead'}, `Vos réponses ont été téléchargées dans un fichier (audit-${S.code}-….json). Envoyez-le à Tom&Com, par e-mail ou par message : c’est lui qui sert à préparer votre stratégie.`), h('button', {class: 'go', style: 'margin:0 8px 8px 0', onclick: download}, 'Télécharger à nouveau'), copy);
+  $('#app').append(h('p', {class: 'hint', style: 'margin-top:18px'}, 'Vos réponses restent aussi enregistrées sur cet appareil.'), h('button', {class: 'ghost', onclick: () => { S = {code: '', step: -1, a: {}}; save(); render(); }}, 'Effacer et recommencer'));
+}
 
 function render() {
   const app = $('#app'); app.replaceChildren();
@@ -355,7 +368,7 @@ function render() {
   if (S.step >= M().length) $('#bar').style.width = '100%';
 }
 $('#prev').addEventListener('click', () => go(Math.max(-1, S.step - 1)));
-$('#next').addEventListener('click', () => { if (S.step === M().length) { if (S.mode === 'express') go(M().length + 1); else send(); } else go(S.step + 1); $('#next').disabled = false; });
+$('#next').addEventListener('click', () => { if (S.step === M().length) { if (S.mode === 'express') { post().then(ok => { S.sent = ok; save(); }); go(M().length + 1); } else send(); } else go(S.step + 1); $('#next').disabled = false; });
 
 function build(rows) {
   Q = rows.sort((a, b) => +a.ordre - +b.ordre);
