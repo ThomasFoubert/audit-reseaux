@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livrables d'audit · maquette</title>
+<meta name="claude:search" content="Maquette des livrables d'un audit de réseaux sociaux : un board récapitulatif avec scores, comptes relevés, comparaison aux comptes de référence et scénarios d'accompagnement chiffrés, puis un bilan de stratégie écrit par briques. Exemple fictif d'une association lyonnaise, consultable sur téléphone.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#15141b);--paper:light-dark(#fff,#1f1d27);--ink:light-dark(#1d1b26,#f1eff6);--mute:light-dark(#6b6878,#a19eaf);--line:light-dark(#e4dfd6,#33303f);--acc:light-dark(#5b3df5,#9b87ff);--acc2:light-dark(#ede9ff,#2c2648);--ok:light-dark(#1f8a5b,#5fd09b);--warn:light-dark(#b4552a,#f09a6e);--bad:light-dark(#c0392b,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 60px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.02em;margin:8px 0}
+h2{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--acc2);color:var(--acc)}
+.sample{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mute);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--ink);color:var(--bg)}
+.top .wrap{padding-top:22px;padding-bottom:0}
+.top .k{font-size:13px;opacity:.75}
+.tabs{display:flex;gap:4px;margin-top:18px}
+.tabs button{font:inherit;font-weight:600;border:0;border-radius:12px 12px 0 0;padding:12px 18px;cursor:pointer;background:transparent;color:var(--bg);opacity:.7;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+</style>
+<header class="top"><div class="wrap">
+  <div class="k">Audit réseaux · Tom&amp;Com · livrables remis après le questionnaire</div>
+  <h1>Collectif Les Pentes</h1>
+  <div class="k">Association culturelle · Lyon 1er · audit complet du 12 janvier 2027 · relu par Thomas Foubert</div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-board" aria-selected="true" aria-controls="board">Board récap</button>
+    <button role="tab" id="t-bilan" aria-selected="false" aria-controls="bilan">Bilan de stratégie</button>
+  </nav>
+</div></header>
+
+<main>
+<!-- ================= BOARD ================= -->
+<section id="board" role="tabpanel" aria-labelledby="t-board"><div class="wrap">
+<style>
+.lead{font-size:clamp(18px,2.6vw,22px);line-height:1.35;margin:22px 0 6px;max-width:60ch}
+.lead b{color:var(--acc)}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:18px 0}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi .v{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;color:var(--mute)}
+.kpi .d{font-size:13px;font-weight:600}
+.up{color:var(--ok)}.down{color:var(--bad)}.flat{color:var(--mute)}
+.gauge{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.4em;gap:4px 10px;align-items:center;margin:9px 0;font-size:14px}
+.gauge .b{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.gauge .b i{display:block;height:100%;border-radius:6px}
+.gauge b{text-align:right;font-variant-numeric:tabular-nums}
+.gauge small{grid-column:2/4;color:var(--mute);font-size:12px;margin-top:-4px}
+.sec{margin-top:26px}
+.sec>h2{margin-bottom:10px}
+.cmp{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:6px 10px;align-items:center;font-size:14px;margin:7px 0}
+.cmp .b{height:14px;background:transparent;border-radius:4px}
+.cmp .b i{display:block;height:100%;border-radius:4px;background:var(--mute);opacity:.45}
+.cmp.me .b i{background:var(--acc);opacity:1}
+.cmp.me{font-weight:700}
+.cmp span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.netgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.net{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.net b{display:block}.net span{font-size:13px}
+.net.ok{border-color:var(--ok)}.net.ok span{color:var(--ok)}
+.net.warn{border-color:var(--warn)}.net.warn span{color:var(--warn)}
+.net.acc{border-color:var(--acc);border-style:dashed}.net.acc span{color:var(--acc)}
+.net.mute span{color:var(--mute)}
+.scen{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.sc{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:16px;position:relative}
+.sc.rec{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+.sc .badge{position:absolute;top:-11px;left:14px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}
+.sc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;margin:10px 0 0}
+.sc dt{color:var(--mute)}.sc dd{margin:0;text-align:right;font-weight:600}
+.sc .price{font-size:20px;font-weight:700;margin-top:10px}
+.acts{counter-reset:a;list-style:none;padding:0;margin:0}
+.acts li{counter-increment:a;display:grid;grid-template-columns:2em 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.acts li::before{content:counter(a);font-weight:700;color:var(--acc);font-size:18px}
+.acts small{color:var(--mute);white-space:nowrap}
+.risk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+<p class="lead">Les Pentes engagent bien leur petite communauté, mais <b>leur cible principale, les 18-25 ans, est sur TikTok et Instagram, où l'association publie trop peu</b>. Plan conseillé : <b>Accompagné, avec un temps fort sur le festival de juin</b>.</p>
+<p class="sample">Exemple fictif : organisation, chiffres et réponses inventés pour montrer le livrable.</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="l">Abonnés, tous réseaux</div><div class="v">4 812</div><div class="d up">+3,1 % en 30 jours</div></div>
+  <div class="kpi"><div class="l">Engagement moyen Instagram</div><div class="v">4,6 %</div><div class="d up">Références : 2,1 %</div></div>
+  <div class="kpi"><div class="l">Publications par semaine</div><div class="v">1,4</div><div class="d down">Déclaré : 3</div></div>
+  <div class="kpi"><div class="l">Temps tenable</div><div class="v">4 h</div><div class="d flat">par semaine, 2 bénévoles</div></div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Les 10 indices, sur 100</h2>
+    <p class="mute" style="font-size:14px">Calculés à partir des réponses et du relevé des comptes.</p>
+    <div id="gauges"></div>
+  </div>
+  <div class="card">
+    <h2>Comptes relevés par le bot</h2>
+    <p class="mute" style="font-size:14px">Social Blade, relevé du 12 janvier 2027.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Compte</th><th class="n">Abonnés</th><th class="n">Engagement</th><th class="n">Publ./sem.</th></tr></thead>
+      <tbody id="accounts"></tbody>
+    </table></div>
+    <p class="mute" style="font-size:13px;margin-top:10px">Écart déclaré-relevé : le questionnaire annonce 3 publications par semaine, le relevé en trouve 1,4 sur les 90 derniers jours.</p>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>Face aux comptes de référence</h2>
+  <p class="mute" style="font-size:14px">Taux d'engagement Instagram, Les Pentes et les 3 structures citées en 8.1.</p>
+  <div class="card" id="bench"></div>
+</div>
+
+<div class="sec">
+  <h2>Réseaux face aux cibles</h2>
+  <div class="card">
+    <div class="netgrid" id="nets"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>Bien placé</span><span><i style="background:var(--warn)"></i>À relancer</span><span><i style="background:var(--acc)"></i>À ouvrir</span><span><i style="background:var(--mute)"></i>Hors cible</span></div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>Quatre plans d'activation</h2>
+  <p class="mute" style="font-size:14px">Chiffrés à partir des ressources déclarées. Prix indicatifs, grille Tom&amp;Com à fixer.</p>
+  <div class="scen" id="scen"></div>
+</div>
+
+<div class="sec grid">
+  <div class="card">
+    <h2>Les 5 premières actions</h2>
+    <ol class="acts" id="acts"></ol>
+  </div>
+  <div class="card">
+    <h2>À sécuriser d'abord</h2>
+    <p class="mute" style="font-size:14px">Indice de risque : 58 sur 100.</p>
+    <div id="risks"></div>
+  </div>
+</div>
+</div></section>
+
+<!-- ================= BILAN ================= -->
+<section id="bilan" role="tabpanel" aria-labelledby="t-bilan" hidden><div class="wrap">
+<style>
+.doc{max-width:720px;margin:26px auto 0}
+.doc h2{font-size:24px;margin:34px 0 8px;padding-top:6px}
+.doc h2 .no{color:var(--acc);font-variant-numeric:tabular-nums;margin-right:6px}
+.doc p,.doc li{font-size:17px;line-height:1.6}
+.doc ul{padding-left:20px}
+.key{border-left:4px solid var(--acc);background:var(--acc2);border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:17px}
+.key b{display:block;font-size:12px;text-transform:none;color:var(--acc);margin-bottom:2px}
+.warnbox{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}
+.toc a{flex:none;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--ink);text-decoration:none;background:var(--paper)}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:2}}
+.swot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.swot div{border-radius:12px;padding:12px;font-size:15px}
+.swot b{display:block;margin-bottom:4px}
+.msg{font-size:20px;font-weight:700;line-height:1.3;margin:10px 0 6px}
+.words{display:grid;gap:6px;margin:8px 0 14px}
+.words div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}
+.words span{font-weight:700;color:var(--acc)}
+.cal{display:grid;gap:6px;margin:10px 0}
+.cal div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.cal .bar{height:22px;border-radius:6px;background:var(--acc2);position:relative;overflow:hidden}
+.cal .bar i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:6px}
+.cal .bar em{position:absolute;left:8px;top:2px;font-style:normal;font-size:12px;color:var(--ink)}
+.sig{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+</style>
+<article class="doc">
+  <span class="tag">Bilan de stratégie</span>
+  <h1 style="font-size:clamp(26px,4.5vw,36px)">Toucher les 18-25 ans là où ils sont, avec un rythme que deux bénévoles peuvent tenir</h1>
+  <p class="sample">Exemple fictif.</p>
+  <div class="key"><b>En une phrase</b>Les Pentes ont une communauté fidèle mais vieillissante : la stratégie déplace l'effort vers Instagram et TikTok, avec 3 publications par semaine programmées à l'avance, et concentre les moyens sur le festival de juin.</div>
+  <nav class="toc" aria-label="Sections du bilan" id="toc"></nav>
+
+  <h2 id="b1"><span class="no">1</span>Objectifs</h2>
+  <p>D'ici un an, les réseaux doivent d'abord <strong>remplir les ateliers et le festival</strong>, puis recruter des bénévoles. La notoriété suit, elle n'est pas un but en soi.</p>
+  <div class="key"><b>Objectif n°1, chiffré</b>Passer de 30 % à 50 % d'inscrits aux ateliers venus par les réseaux, d'ici juin 2027.</div>
+
+  <h2 id="b2"><span class="no">2</span>Cibles</h2>
+  <ul>
+    <li><strong>Principale : les étudiants de 18 à 25 ans</strong> des pentes de la Croix-Rousse et des campus. Ils découvrent les lieux sur Instagram et TikTok, le soir et le week-end.</li>
+    <li><strong>Secondaire : les habitants du quartier</strong>, plus âgés, présents sur Facebook et dans les groupes WhatsApp.</li>
+    <li><strong>Tertiaire : les partenaires et financeurs</strong> (Ville, Métropole, mécènes), à toucher sur LinkedIn et par la lettre d'information.</li>
+  </ul>
+  <div class="warnbox">Écart à corriger : 62 % des membres actuels ont plus de 35 ans, alors que la cible principale a 18-25 ans.</div>
+
+  <h2 id="b3"><span class="no">3</span>Diagnostic</h2>
+  <div class="swot">
+    <div style="background:color-mix(in srgb,var(--ok) 14%,transparent)"><b>Forces</b>Un lieu identifié, des ateliers appréciés, un engagement deux fois supérieur aux références.</div>
+    <div style="background:color-mix(in srgb,var(--bad) 12%,transparent)"><b>Faiblesses</b>Rythme irrégulier, pas de compte TikTok, aucune validation définie.</div>
+    <div style="background:var(--acc2)"><b>Opportunités</b>Le festival de juin, deux écoles voisines, des artistes avec leur propre audience.</div>
+    <div style="background:color-mix(in srgb,var(--warn) 14%,transparent)"><b>Menaces</b>Départ d'un des deux bénévoles en septembre, musiques sans droits dans les vidéos.</div>
+  </div>
+
+  <h2 id="b4"><span class="no">4</span>Réseaux retenus</h2>
+  <p>Un réseau pour une cible, d'après le relevé et les données de référence.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Réseau</th><th>Cible</th><th>Rôle</th><th>Décision</th></tr></thead>
+    <tbody>
+      <tr><td>Instagram</td><td>18-25 ans</td><td>Vitrine, ateliers, coulisses</td><td>Prioritaire</td></tr>
+      <tr><td>TikTok</td><td>18-25 ans</td><td>Formats courts, artistes</td><td>À ouvrir</td></tr>
+      <tr><td>Facebook</td><td>Habitants</td><td>Agenda, événements</td><td>Maintenu, 1 publication par semaine</td></tr>
+      <tr><td>LinkedIn</td><td>Partenaires</td><td>Bilans, financements</td><td>1 publication par mois</td></tr>
+      <tr><td>X</td><td>Aucune</td><td>Compte en sommeil depuis 2024</td><td>Fermé</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="b5"><span class="no">5</span>Message</h2>
+  <p class="msg">« Aux Pentes, tu ne regardes pas la culture : tu la fabriques. »</p>
+  <div class="words">
+    <div><span>Pentes</span>Ancrage : le quartier, l'escalier, le lieu qu'on reconnaît en photo.</div>
+    <div><span>tu</span>Tutoiement sur Instagram et TikTok, vouvoiement ailleurs.</div>
+    <div><span>fabriques</span>Preuves : 14 ateliers par mois, 3 créations collectives montrées au festival.</div>
+  </div>
+
+  <h2 id="b6"><span class="no">6</span>Ligne éditoriale</h2>
+  <ul>
+    <li><strong>Ton</strong> : proche et engagé, humour léger, jamais institutionnel.</li>
+    <li><strong>Trois rubriques fixes</strong> : « L'atelier de la semaine » (lundi), « Dans les coulisses » (mercredi), « Ce week-end aux Pentes » (vendredi).</li>
+    <li><strong>Mix</strong> : 40 % faire agir, 30 % coulisses, 20 % informer, 10 % divertir.</li>
+    <li><strong>Modération</strong> : réponse sous 24 h, règles affichées en épinglé.</li>
+  </ul>
+  <div class="key"><b>Rythme tenable</b>3 publications par semaine sur Instagram, 2 vidéos par semaine sur TikTok, programmées le dimanche soir : 4 heures par semaine.</div>
+
+  <h2 id="b7"><span class="no">7</span>Charte et formats</h2>
+  <p>Logo et couleurs existants conservés. Création de 4 modèles Canva : affiche d'atelier, story agenda, citation d'artiste, bilan chiffré.</p>
+
+  <h2 id="b8"><span class="no">8</span>Calendrier</h2>
+  <div class="cal" id="cal"></div>
+
+  <h2 id="b9"><span class="no">9</span>Validation et risques</h2>
+  <ul>
+    <li><strong>Validation</strong> : la coordinatrice valide sous 24 h ; l'agenda et les coulisses se publient sans validation.</li>
+    <li><strong>Crise</strong> : la présidente décide et parle ; un modèle de réponse est prêt.</li>
+    <li><strong>Accès</strong> : passer tous les comptes dans un gestionnaire de mots de passe avant septembre.</li>
+  </ul>
+
+  <h2 id="b10"><span class="no">10</span>Mesure</h2>
+  <p>Chaque mois, le board suit 3 chiffres : abonnés gagnés sur Instagram et TikTok, taux d'engagement, inscriptions aux ateliers venues des réseaux. Bilan trimestriel au bureau.</p>
+
+  <h2 id="b11"><span class="no">11</span>Plan conseillé</h2>
+  <div class="key"><b>Accompagné, avec Temps fort festival</b>Un rendez-vous mensuel de suivi, la relecture des publications clés, et un renfort de mars à juin pour le festival.</div>
+
+  <p class="sig">Bilan préparé par Tom&amp;Com à partir du questionnaire du 12 janvier 2027 et du relevé des comptes. Sources des données de référence : Médiamétrie, DataReportal, Social Blade.</p>
+</article>
+</div></section>
+</main>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fr = (n, d = 0) => n.toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d});
+
+const gauges = [
+  ['Maturité', 42, 'Pas de stratégie écrite, statistiques regardées une fois par an'],
+  ['Capacité', 45, '4 h par semaine, 2 bénévoles'],
+  ['Compétences', 58, 'Fort en photo, faible en vidéo'],
+  ['Budget', 30, 'Moins de 2 000 € par an'],
+  ['Ambition', 80, '4 sur 5 : devenir un lieu repéré'],
+  ['Connaissance des cibles', 50, 'Pas de chiffres sur les 18-25 ans'],
+  ['Présence réelle', 55, 'Bon engagement, audience modeste'],
+  ['Lucidité', 40, 'Rythme surestimé de moitié'],
+  ['Risque', 58, 'Accès partagés, droits musicaux'],
+  ['Urgence', 70, 'Festival dans 5 mois']
+];
+const col = (v, risk) => risk ? (v >= 60 ? 'var(--bad)' : v >= 40 ? 'var(--warn)' : 'var(--ok)') : (v >= 60 ? 'var(--ok)' : v >= 40 ? 'var(--warn)' : 'var(--bad)');
+$('#gauges').innerHTML = gauges.map(([l, v, s]) => `<div class="gauge"><span>${esc(l)}</span><div class="b"><i style="width:${v}%;background:${col(v, l === 'Risque' || l === 'Urgence')}"></i></div><b>${v}</b><small>${esc(s)}</small></div>`).join('');
+
+const accounts = [
+  ['Instagram · @lespentes.lyon', 2914, 4.6, 1.1],
+  ['Facebook · Collectif Les Pentes', 1630, 1.2, 0.9],
+  ['LinkedIn · Les Pentes', 268, 2.8, 0.2],
+  ['X · @lespentes', 0, null, 0, 'En sommeil depuis 2024']
+];
+$('#accounts').innerHTML = accounts.map(([c, a, e, p, note]) => `<tr><td>${esc(c)}${note ? `<br><small class="mute">${esc(note)}</small>` : ''}</td><td class="n">${a ? fr(a) : '–'}</td><td class="n">${e == null ? '–' : fr(e, 1) + ' %'}</td><td class="n">${fr(p, 1)}</td></tr>`).join('');
+
+const bench = [['Les Pentes', 4.6, 2914, true], ['Tiers-lieu A', 2.4, 8120], ['Collectif B', 1.9, 5400], ['MJC C', 2.0, 3150]];
+const mx = Math.max(...bench.map(b => b[1]));
+$('#bench').innerHTML = bench.map(([n, e, a, me]) => `<div class="cmp${me ? ' me' : ''}"><span>${esc(n)}</span><div class="b"><i style="width:${e / mx * 100}%"></i></div><span>${fr(e, 1)} %</span></div>`).join('') + '<p class="mute" style="font-size:13px;margin:10px 0 0">Engagement deux fois supérieur, pour une audience 2 à 3 fois plus petite : la marge de progression est dans le volume et la régularité, pas dans la qualité.</p>';
+
+const nets = [['Instagram', 'Bien placé', 'ok', '18-25 ans'], ['TikTok', 'À ouvrir', 'acc', '18-25 ans'], ['Facebook', 'Bien placé', 'ok', 'Habitants'], ['LinkedIn', 'À relancer', 'warn', 'Partenaires'], ['X', 'Hors cible', 'mute', 'Aucune cible']];
+$('#nets').innerHTML = nets.map(([n, s, c, t]) => `<div class="net ${c}"><b>${esc(n)}</b><span>${esc(s)}</span><div class="mute" style="font-size:12px">${esc(t)}</div></div>`).join('');
+
+const scen = [
+  ['Autonomie', false, '4 h', '3', 'Stratégie + 1 formation', 'Forfait', 'Le bureau publie seul ; risque de décrochage au départ du bénévole.'],
+  ['Accompagné', true, '4 h', '5', '1 rendez-vous par mois', 'Mensuel', 'Suivi, relecture, bilan des chiffres : le meilleur rapport effort-résultat ici.'],
+  ['Délégué', false, '1 h', '6', 'Production par Tom&Com', 'Mensuel', 'Au-delà du budget déclaré (moins de 2 000 € par an).'],
+  ['Temps fort', true, '+3 h', '+4', 'Mars à juin', 'Période', 'Renfort de 4 mois pour le festival, en plus du plan choisi.']
+];
+$('#scen').innerHTML = scen.map(([n, rec, h, p, f, prix, why]) => `<div class="sc${rec ? ' rec' : ''}">${rec ? '<span class="badge">Conseillé</span>' : ''}<h3>${esc(n)}</h3><p class="mute" style="font-size:14px;margin:0">${esc(why)}</p><dl><dt>Temps de l'équipe</dt><dd>${esc(h)} / sem.</dd><dt>Publications</dt><dd>${esc(p)} / sem.</dd><dt>Accompagnement</dt><dd>${esc(f)}</dd></dl><div class="price">Prix ${esc(prix.toLowerCase())} à fixer</div></div>`).join('');
+
+const acts = [
+  ['Ouvrir le compte TikTok et publier 2 vidéos d’ateliers', 'Semaine 1'],
+  ['Fermer le compte X et rediriger vers Instagram', 'Semaine 1'],
+  ['Désigner la coordinatrice comme validatrice, délai 24 h', 'Semaine 1'],
+  ['Créer les 4 modèles Canva de la charte', 'Semaine 2'],
+  ['Programmer les 3 rubriques fixes sur 4 semaines', 'Semaine 3']
+];
+$('#acts').innerHTML = acts.map(([a, w]) => `<li><span>${esc(a)}</span><small>${esc(w)}</small></li>`).join('');
+
+const risks = [['var(--bad)', 'Mots de passe partagés par message : passer à un gestionnaire.'], ['var(--warn)', 'Musiques sans droits dans 6 vidéos : utiliser la bibliothèque de la plateforme.'], ['var(--warn)', 'Pas d’accord à l’image écrit pour les participants aux ateliers.'], ['var(--ok)', 'Aucune donnée sensible collectée.']];
+$('#risks').innerHTML = risks.map(([c, t]) => `<div class="risk"><span class="dot" style="background:${c}"></span><span>${esc(t)}</span></div>`).join('');
+
+const months = ['jan.', 'fév.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const cal = [['Lancement', 0, 2, 'TikTok, rubriques, charte'], ['Festival', 2, 6, 'Annonce, billetterie, jour J'], ['Été', 6, 8, 'Rythme réduit, contenus programmés'], ['Rentrée', 8, 10, 'Campus, recrutement de bénévoles'], ['Bilan', 10, 12, 'Chiffres de l’année, financeurs']];
+$('#cal').innerHTML = cal.map(([n, a, b, t]) => `<div><span>${esc(n)}</span><div class="bar"><i style="left:${a / 12 * 100}%;width:${(b - a) / 12 * 100}%"></i></div></div><div><span></span><small class="mute" style="font-size:13px;margin-top:-4px">${esc(months[a])} – ${esc(months[b - 1])} · ${esc(t)}</small></div>`).join('');
+
+$('#toc').innerHTML = [...document.querySelectorAll('.doc h2')].map(h => `<a href="#${h.id}">${esc(h.textContent.replace(/^\d+/, ''))}</a>`).join('');
+
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const show = (id) => { tabs.forEach(t => { const on = t.getAttribute('aria-controls') === id; t.setAttribute('aria-selected', on); document.getElementById(t.getAttribute('aria-controls')).hidden = !on; }); };
+tabs.forEach(t => t.addEventListener('click', () => { show(t.getAttribute('aria-controls')); history.replaceState(null, '', '#' + t.getAttribute('aria-controls')); }));
+const start = () => { const h = location.hash.slice(1); if (h === 'bilan' || /^b\d+$/.test(h)) show('bilan'); else show('board'); };
+addEventListener('hashchange', start); start();
+}
+</script>
+</body>
+</html>
